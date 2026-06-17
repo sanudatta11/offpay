@@ -11,7 +11,6 @@ import DecryptedText from "@/components/reactbits/TextAnimations/DecryptedText"
 import SpotlightCard from "@/components/reactbits/Components/SpotlightCard"
 import CountUp from "@/components/reactbits/TextAnimations/CountUp"
 import LogoLoop from "@/components/reactbits/Components/LogoLoop"
-import { bankLogos } from "@/lib/constants"
 import { 
   Download, 
   LayoutDashboard, 
@@ -42,7 +41,37 @@ type SimState =
   | "success"
   | "balance-check"
   | "balance-result"
-  | "ivr-call"
+
+const bankLogos = [
+  // Public Sector
+  { src: "/logos/sbin.svg", alt: "State Bank of India (SBI)", title: "SBI" },
+  { src: "/logos/punb.svg", alt: "Punjab National Bank (PNB)", title: "PNB" },
+  { src: "/logos/barb.svg", alt: "Bank of Baroda (BoB)", title: "BoB" },
+  { src: "/logos/cnrb.svg", alt: "Canara Bank", title: "Canara" },
+  { src: "/logos/ubin.svg", alt: "Union Bank of India", title: "Union Bank" },
+  { src: "/logos/cbin.svg", alt: "Central Bank of India", title: "Central Bank" },
+  { src: "/logos/idib.svg", alt: "Indian Bank", title: "Indian Bank" },
+  { src: "/logos/bkid.svg", alt: "Bank of India", title: "Bank of India" },
+  { src: "/logos/mahb.svg", alt: "Bank of Maharashtra", title: "Bank of Maharashtra" },
+  { src: "/logos/ucba.svg", alt: "UCO Bank", title: "UCO Bank" },
+  { src: "/logos/ioba.svg", alt: "Indian Overseas Bank", title: "Indian Overseas" },
+  // Private Sector
+  { src: "/logos/hdfc.svg", alt: "HDFC Bank", title: "HDFC" },
+  { src: "/logos/icic.svg", alt: "ICICI Bank", title: "ICICI" },
+  { src: "/logos/utib.svg", alt: "Axis Bank", title: "Axis" },
+  { src: "/logos/kkbk.svg", alt: "Kotak Mahindra Bank", title: "Kotak" },
+  { src: "/logos/indb.svg", alt: "IndusInd Bank", title: "IndusInd" },
+  { src: "/logos/fdrl.svg", alt: "Federal Bank", title: "Federal" },
+  { src: "/logos/idfb.svg", alt: "IDFC First Bank", title: "IDFC" },
+  { src: "/logos/karb.svg", alt: "Karnataka Bank", title: "Karnataka" },
+  { src: "/logos/kvbl.svg", alt: "Karur Vysya Bank", title: "Karur Vysya" },
+  { src: "/logos/sibl.svg", alt: "South Indian Bank", title: "South Indian" },
+  { src: "/logos/yesb.svg", alt: "YES Bank", title: "YES" },
+  // Payments Banks
+  { src: "/logos/airp.svg", alt: "Airtel Payments Bank", title: "Airtel Payments" },
+  { src: "/logos/jiop.svg", alt: "Jio Payments Bank", title: "Jio Payments" },
+  { src: "/logos/fino.svg", alt: "FINO Payments Bank", title: "FINO Payments" }
+]
 
 export default function Home() {
   // Simulator state
@@ -59,53 +88,6 @@ export default function Home() {
   
   // Active FAQ index
   const [activeFaq, setActiveFaq] = useState<number | null>(null)
-
-  // IVR call specific states
-  const [ivrStep, setIvrStep] = useState(0)
-  const [callDuration, setCallDuration] = useState(0)
-
-  // Dynamic voice call duration formatter
-  const formatDuration = (sec: number) => {
-    const mins = Math.floor(sec / 60).toString().padStart(2, "0")
-    const secs = (sec % 60).toString().padStart(2, "0")
-    return `${mins}:${secs}`
-  }
-
-  // Handle IVR step timing and auto-advancing
-  React.useEffect(() => {
-    let timer: NodeJS.Timeout
-    let durationTimer: NodeJS.Timeout
-
-    if (simState === "ivr-call") {
-      setIvrStep(0)
-      setCallDuration(1)
-
-      durationTimer = setInterval(() => {
-        setCallDuration(prev => prev + 1)
-      }, 1000)
-
-      timer = setTimeout(() => {
-        setIvrStep(1)
-        
-        timer = setTimeout(() => {
-          setIvrStep(2)
-          
-          timer = setTimeout(() => {
-            if (simFlow === "payment") {
-              setSimState("success")
-            } else {
-              setSimState("balance-result")
-            }
-          }, 2500)
-        }, 3000)
-      }, 3000)
-    }
-
-    return () => {
-      clearTimeout(timer)
-      clearInterval(durationTimer)
-    }
-  }, [simState, simFlow])
 
   // Auto-simulate actions inside the phone mockup
   const runAutoSimulation = (flow: SimState) => {
@@ -125,11 +107,7 @@ export default function Home() {
       setSimFlow("balance")
       setSimState("dialing")
       setTimeout(() => {
-        if (checkedCarrier === "Jio") {
-          setSimState("ivr-call")
-        } else {
-          setSimState("ussd-pin")
-        }
+        setSimState("ussd-pin")
       }, 1500)
     }
   }
@@ -142,11 +120,7 @@ export default function Home() {
   const handleAmountSubmit = () => {
     setSimState("dialing")
     setTimeout(() => {
-      if (checkedCarrier === "Jio") {
-        setSimState("ivr-call")
-      } else {
-        setSimState("ussd-pin")
-      }
+      setSimState("ussd-pin") // Direct routing for simulation simplicity
     }, 1500)
   }
 
@@ -164,8 +138,6 @@ export default function Home() {
     setAmount("500")
     setPin("")
     setSimFlow("payment")
-    setIvrStep(0)
-    setCallDuration(0)
   }
 
   return (
@@ -345,9 +317,7 @@ export default function Home() {
             <div className="h-7 bg-[#0E0F12] flex items-center justify-between px-6 z-30 select-none border-b border-white/5">
               <span className="text-[10px] font-medium text-neutral-400">9:41</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-[9px] text-offpay-lime font-mono">
-                  {checkedCarrier} • {checkedCarrier === "Jio" ? "LTE" : "GSM"}
-                </span>
+                <span className="text-[9px] text-offpay-lime font-mono">GSM Only</span>
                 <Signal className="h-3 w-3 text-offpay-lime" />
               </div>
             </div>
@@ -573,7 +543,7 @@ export default function Home() {
                       disabled={!amount || parseFloat(amount) <= 0}
                       className="bg-offpay-lime text-black hover:bg-offpay-lime-dark font-extrabold w-full py-5 rounded-xl text-xs uppercase"
                     >
-                      {checkedCarrier === "Jio" ? "Send Offline via IVR Call" : "Send Offline via USSD"}
+                      Send Offline via USSD
                     </Button>
                   </motion.div>
                 )}
@@ -590,18 +560,12 @@ export default function Home() {
                     <div className="w-16 h-16 rounded-full bg-neutral-900 flex items-center justify-center mb-6">
                       <PhoneCall className="h-7 w-7 text-offpay-lime animate-bounce" />
                     </div>
-                    <div className="text-base font-black text-white mb-2">
-                      {checkedCarrier === "Jio" ? "Calling IVR" : "Dialing Code"}
-                    </div>
+                    <div className="text-base font-black text-white mb-2">Dialing Code</div>
                     <div className="text-lg font-mono text-offpay-lime font-bold mb-4">
-                      {checkedCarrier === "Jio" 
-                        ? "08045163666" 
-                        : (simFlow === "payment" ? "*99*1*3#" : "*99*3#")}
+                      {simFlow === "payment" ? `*99*1*3#` : `*99*3#`}
                     </div>
                     <div className="text-xs text-neutral-500 max-w-[200px] leading-relaxed">
-                      {checkedCarrier === "Jio" 
-                        ? "Calling UPI 123PAY IVR secure lines. Please wait..."
-                        : "Converting request into GSM voice channel signals. Please wait..."}
+                      Converting request into GSM voice channel signals. Please wait...
                     </div>
                   </motion.div>
                 )}
@@ -784,75 +748,6 @@ export default function Home() {
                       className="bg-white/5 hover:bg-white/10 text-white border border-white/10 font-bold w-full py-5 rounded-xl text-xs uppercase"
                     >
                       Back to Home
-                    </Button>
-                  </motion.div>
-                )}
-
-                {/* 10. IVR CALL SCREEN FOR JIO FALLBACK */}
-                {simState === "ivr-call" && (
-                  <motion.div 
-                    key="ivr-call"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-5 flex flex-col justify-between h-full bg-[#0E0F12] text-center"
-                  >
-                    <div className="flex-1 flex flex-col items-center justify-center">
-                      <div className="w-16 h-16 rounded-full bg-offpay-lime/10 border border-offpay-lime/30 flex items-center justify-center mb-2 animate-pulse">
-                        <PhoneCall className="h-7 w-7 text-offpay-lime" />
-                      </div>
-                      
-                      <h4 className="text-sm font-bold text-white mb-0.5">UPI 123PAY IVR</h4>
-                      <p className="text-[10px] text-neutral-400 font-mono mb-6">080-4516-3666</p>
-                      
-                      <div className="text-xs font-mono text-offpay-lime mb-8 font-bold">
-                        {formatDuration(callDuration)}
-                      </div>
-
-                      {/* Mock Call Keypad Grid */}
-                      <div className="grid grid-cols-3 gap-y-4 gap-x-8 text-neutral-400 text-xs mb-8">
-                        <div className="flex flex-col items-center opacity-40">
-                          <span className="p-2.5 rounded-full bg-white/5 font-sans">🎤</span>
-                          <span className="text-[9px] mt-1">Mute</span>
-                        </div>
-                        <div className="flex flex-col items-center text-offpay-lime">
-                          <span className="p-2.5 rounded-full bg-offpay-lime/10 border border-offpay-lime/20 font-bold font-sans">📱</span>
-                          <span className="text-[9px] mt-1">Keypad</span>
-                        </div>
-                        <div className="flex flex-col items-center text-offpay-lime">
-                          <span className="p-2.5 rounded-full bg-offpay-lime/10 border border-offpay-lime/20 font-sans">🔊</span>
-                          <span className="text-[9px] mt-1">Speaker</span>
-                        </div>
-                      </div>
-
-                      {/* Live Dynamic Audio Subtitle/Script box */}
-                      <div className="w-full p-4 rounded-2xl bg-neutral-900 border border-white/5 min-h-[72px] flex items-center justify-center text-left">
-                        <p className="text-[10px] leading-relaxed text-neutral-200 font-sans">
-                          {ivrStep === 0 && (
-                            <span className="animate-pulse">🔊 "Welcome to UPI 123PAY. Press 1 to transfer money or 2 to check balance..."</span>
-                          )}
-                          {ivrStep === 1 && (
-                            <span>
-                              {simFlow === "payment" 
-                                ? `🔊 "Paying ₹${amount} to merchant@upi. Please enter your 4-digit UPI PIN to confirm."`
-                                : '🔊 "Selected: State Bank of India. Please enter your 4-digit UPI PIN to confirm."'}
-                            </span>
-                          )}
-                          {ivrStep === 2 && (
-                            <span className="text-offpay-lime font-semibold flex items-center gap-1.5">
-                              <span>🔑 "Entering PIN securely:"</span>
-                              <span className="font-mono text-xs tracking-widest text-white">••••</span>
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <Button 
-                      onClick={resetSimulator}
-                      className="bg-red-600/90 hover:bg-red-700 text-white font-bold w-full py-4 rounded-xl text-xs uppercase flex items-center justify-center gap-2"
-                    >
-                      <span className="text-sm font-sans">❌</span> End Call
                     </Button>
                   </motion.div>
                 )}

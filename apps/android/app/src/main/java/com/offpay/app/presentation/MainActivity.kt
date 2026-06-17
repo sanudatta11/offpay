@@ -259,7 +259,7 @@ fun QuickPayScreen(
                         )
                     }
                     Button(
-                        onClick = { viewModel.checkBalance(context, autoMode, carrier) },
+                        onClick = { viewModel.checkBalance(context, autoMode) },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                         modifier = Modifier.height(32.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
@@ -360,8 +360,7 @@ fun QuickPayScreen(
                             note = note,
                             pin = pin.toCharArray(),
                             context = context,
-                            autoMode = autoMode,
-                            carrier = carrier
+                            autoMode = autoMode
                         )
                     }
                 },
@@ -373,7 +372,7 @@ fun QuickPayScreen(
             ) {
                 Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(
-                    text = if (carrier == "Jio") "PAY OFFLINE VIA IVR" else "PAY OFFLINE VIA *99#",
+                    text = "PAY OFFLINE VIA *99#",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -876,7 +875,7 @@ fun SettingsScreen(
                     // Warning Alert Card for Jio (which does not support USSD)
                     if (carrier == "Jio") {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 4.dp),
@@ -888,22 +887,22 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    Icons.Default.Info,
+                                    Icons.Default.Warning,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column {
                                     Text(
-                                        text = "Jio IVR Fallback Active",
+                                        text = "Jio does not support USSD",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.error
                                     )
                                     Text(
-                                        text = "Jio runs as a 4G/5G data-only network and lacks USSD channels. OffPay will automatically redirect you to make payments via the secure UPI 123PAY IVR voice line (08045163666).",
+                                        text = "Jio runs as a 4G/5G data-only network and has no GSM USSD gateway (*99#). We suggest using a secondary Airtel, Vi, or BSNL SIM.",
                                         fontSize = 9.sp,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = MaterialTheme.colorScheme.error,
                                         lineHeight = 13.sp,
                                         modifier = Modifier.padding(top = 2.dp)
                                     )

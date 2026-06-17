@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import SpotlightCard from "@/components/reactbits/Components/SpotlightCard"
 import ShinyText from "@/components/reactbits/TextAnimations/ShinyText"
 import { api } from "@/lib/api"
-import { INITIAL_TRANSACTIONS, INITIAL_PAYEES } from "@/lib/constants"
 import { 
   CreditCard, 
   Download, 
@@ -24,6 +23,20 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+
+// Mock Initial Data
+const INITIAL_TRANSACTIONS = [
+  { id: "tx-1", vpa: "store@upi", amount: 500, note: "Dinner", status: "Success", carrier: "Airtel", refId: "CF8120391A", createdAt: "2026-06-16 20:30" },
+  { id: "tx-2", vpa: "friend@okaxis", amount: 1500, note: "Rent share", status: "Success", carrier: "Vi", refId: "CF1928392B", createdAt: "2026-06-15 14:15" },
+  { id: "tx-3", vpa: "shop@okicici", amount: 120, note: "Groceries", status: "Success", carrier: "Airtel", refId: "CF9283018C", createdAt: "2026-06-14 11:05" },
+  { id: "tx-4", vpa: "taxi@upi", amount: 350, note: "Ride", status: "Success", carrier: "BSNL", refId: "CF2830182D", createdAt: "2026-06-12 09:24" }
+]
+
+const INITIAL_PAYEES = [
+  { id: "p-1", name: "Rahul Sharma", vpa: "rahul@ybl", createdAt: "2026-06-10" },
+  { id: "p-2", name: "Grocery Store", vpa: "store@upi", createdAt: "2026-06-11" },
+  { id: "p-3", name: "Taxi Services", vpa: "taxi@upi", createdAt: "2026-06-12" }
+]
 
 export default function Dashboard() {
   const router = useRouter()

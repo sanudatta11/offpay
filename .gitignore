@@ -48,6 +48,3 @@ DerivedData/
 # Misc
 *.orig
 *.tmp
-*.tsbuildinfo
-.kotlin/
-

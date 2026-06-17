@@ -40,22 +40,16 @@ class OffPayViewModel @Inject constructor(
         note: String,
         pin: CharArray,
         context: Context,
-        autoMode: Boolean,
-        carrier: String = "Airtel"
+        autoMode: Boolean
     ) {
         val securePin = SecurePin(pin)
         
-        if (carrier == "Jio") {
-            // Jio lacks GSM USSD control channels, route via UPI 123PAY IVR channel
-            dialCode("08045163666", context, autoMode)
-            addTransaction(vpa, amount, note, carrier, "SUCCESS")
-        } else {
-            // Start state machine session
-            UssdSessionManager.startSession(vpa, amount, note, securePin.getPinString())
-            // prefix dial code selector
-            val ussdCode = "*99*1*3#"
-            dialCode(ussdCode, context, autoMode)
-        }
+        // Start state machine session
+        UssdSessionManager.startSession(vpa, amount, note, securePin.getPinString())
+
+        // prefix dial code selector
+        val ussdCode = "*99*1*3#"
+        dialCode(ussdCode, context, autoMode)
 
         // Securely wipe the PIN character array from RAM
         securePin.wipeDeferred(500, viewModelScope)
@@ -64,14 +58,9 @@ class OffPayViewModel @Inject constructor(
     /**
      * Initiates a balance check session.
      */
-    fun checkBalance(context: Context, autoMode: Boolean, carrier: String = "Airtel") {
-        if (carrier == "Jio") {
-            // Jio lacks GSM USSD control channels, route via UPI 123PAY IVR channel
-            dialCode("08045163666", context, autoMode)
-        } else {
-            UssdSessionManager.startSession("user@sbi", 0.0, "", "")
-            dialCode("*99*3#", context, autoMode)
-        }
+    fun checkBalance(context: Context, autoMode: Boolean) {
+        UssdSessionManager.startSession("user@sbi", 0.0, "", "")
+        dialCode("*99*3#", context, autoMode)
     }
 
     private fun dialCode(code: String, context: Context, autoMode: Boolean) {
