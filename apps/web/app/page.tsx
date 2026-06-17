@@ -169,7 +169,21 @@ export default function Home() {
           </div>
         </section>
 
-        <LazySection fallback={<div className="h-96 bg-white/5 rounded-xl animate-pulse mx-6 my-24" />}>
+        <LazySection
+          fallback={
+            <section className="max-w-4xl mx-auto px-6 py-24 text-center border-t border-white/5">
+              <div className="h-3 w-24 bg-white/5 rounded-full animate-pulse mx-auto mb-3" />
+              <div className="h-8 w-72 bg-white/5 rounded-lg animate-pulse mx-auto mb-4" />
+              <div className="h-4 w-96 bg-white/5 rounded-md animate-pulse mx-auto mb-10" />
+              <div className="flex flex-wrap justify-center gap-3 mb-8">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-9 w-24 bg-white/5 rounded-full animate-pulse" />
+                ))}
+              </div>
+              <div className="h-36 max-w-md mx-auto bg-white/5 rounded-2xl animate-pulse" />
+            </section>
+          }
+        >
           <CarrierChecker />
         </LazySection>
 
@@ -313,7 +327,19 @@ export default function Home() {
           </div>
         </section>
 
-        <LazySection fallback={<div className="h-64 bg-white/5 rounded-xl animate-pulse mx-6 my-24" />}>
+        <LazySection
+          fallback={
+            <section className="max-w-4xl mx-auto px-6 py-24 text-center border-t border-white/5">
+              <div className="h-3 w-28 bg-white/5 rounded-full animate-pulse mx-auto mb-3" />
+              <div className="h-8 w-64 bg-white/5 rounded-lg animate-pulse mx-auto mb-16" />
+              <div className="space-y-4 max-w-2xl mx-auto">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-14 bg-white/5 rounded-2xl animate-pulse" />
+                ))}
+              </div>
+            </section>
+          }
+        >
           <FaqAccordion />
         </LazySection>
       </DemoProvider>

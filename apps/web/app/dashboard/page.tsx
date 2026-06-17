@@ -130,7 +130,7 @@ export default function Dashboard() {
 
   const handleLogout = () => {
     api.clearSession()
-    router.push("/login")
+    router.push("/logout")
   }
 
   // Filters
