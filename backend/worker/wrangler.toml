@@ -1,0 +1,13 @@
+name = "offpay-worker"
+main = "src/index.ts"
+compatibility_date = "2024-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "offpay-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+ENVIRONMENT = "development"
+JWT_SECRET = "offpay_local_dev_jwt_secret_token_12345"
+

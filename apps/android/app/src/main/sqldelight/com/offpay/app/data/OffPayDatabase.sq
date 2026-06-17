@@ -1,0 +1,50 @@
+CREATE TABLE transactionEntity (
+  id TEXT NOT NULL PRIMARY KEY,
+  amount REAL NOT NULL,
+  vpa TEXT NOT NULL,
+  note TEXT,
+  status TEXT NOT NULL,
+  carrier TEXT NOT NULL,
+  refId TEXT,
+  createdAt INTEGER NOT NULL
+);
+
+CREATE TABLE payeeEntity (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  vpa TEXT NOT NULL,
+  createdAt INTEGER NOT NULL
+);
+
+-- Queries for transactions
+insertTransaction:
+INSERT OR REPLACE INTO transactionEntity(id, amount, vpa, note, status, carrier, refId, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+getAllTransactions:
+SELECT * FROM transactionEntity
+ORDER BY createdAt DESC;
+
+clearAllTransactions:
+DELETE FROM transactionEntity;
+
+deleteOldestTransactions:
+DELETE FROM transactionEntity
+WHERE id NOT IN (
+  SELECT id FROM transactionEntity
+  ORDER BY createdAt DESC
+  LIMIT 200
+);
+
+-- Queries for payees
+insertPayee:
+INSERT OR REPLACE INTO payeeEntity(id, name, vpa, createdAt)
+VALUES (?, ?, ?, ?);
+
+getAllPayees:
+SELECT * FROM payeeEntity
+ORDER BY name ASC;
+
+deletePayee:
+DELETE FROM payeeEntity
+WHERE id = ?;

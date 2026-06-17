@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">OffPay</string>
+    <string name="accessibility_service_label">OffPay USSD Automation</string>
+    <string name="accessibility_service_description">Automates the *99# USSD dialog so you can pay without typing on the number pad.</string>
+</resources>
