@@ -8,8 +8,6 @@ import ShinyText from "@/components/reactbits/TextAnimations/ShinyText"
 import { api } from "@/lib/api"
 import { 
   CreditCard, 
-  Download, 
-  FileDown, 
   LogOut, 
   Mail, 
   Plus, 
@@ -41,7 +39,7 @@ const INITIAL_PAYEES = [
 export default function Dashboard() {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<"transactions" | "payees">("transactions")
-  const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS)
+  const [transactions] = useState(INITIAL_TRANSACTIONS)
   const [payees, setPayees] = useState(INITIAL_PAYEES)
   
   // Search query states

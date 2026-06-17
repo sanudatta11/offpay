@@ -14,6 +14,7 @@ export default function DecryptedText({ text, speed = 40, className = "" }: Decr
 
   useEffect(() => {
     let iteration = 0
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let interval: any = null
 
     // Start with fully randomized text of same length

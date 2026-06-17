@@ -57,7 +57,7 @@ export default function CarrierChecker() {
                     <CheckCircle2 className="h-5 w-5" />
                     <span>Carrier fully supported</span>
                   </div>
-                  <p className="text-xs text-offpay-text-secondary leading-relaxed font-indic">
+                  <p className="text-xs text-offpay-text-secondary leading-relaxed ">
                     {checkedCarrier} fully hosts the NUUP service. Standard session cost is ₹0.50 (TRAI-capped),
                     charged by your operator. OffPay works seamlessly with dialer prefixes.
                   </p>
@@ -69,7 +69,7 @@ export default function CarrierChecker() {
                       <WifiOff className="h-5 w-5" />
                       <span>Jio does not support USSD (*99#)</span>
                     </div>
-                    <p className="text-xs text-offpay-text-secondary leading-relaxed font-indic">
+                    <p className="text-xs text-offpay-text-secondary leading-relaxed ">
                       Jio operates as a pure 4G/5G data network and lacks GSM USSD control channels. However, **Jio
                       users can pay completely offline using the UPI 123PAY IVR channel**.
                     </p>

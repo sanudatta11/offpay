@@ -56,7 +56,7 @@ export default function FaqAccordion() {
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <div className="px-6 pb-5 pt-1 text-xs text-offpay-text-secondary leading-relaxed border-t border-white/5 font-indic">
+                  <div className="px-6 pb-5 pt-1 text-xs text-offpay-text-secondary leading-relaxed border-t border-white/5 ">
                     {faq.a}
                   </div>
                 </motion.div>

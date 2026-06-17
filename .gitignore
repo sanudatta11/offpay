@@ -48,3 +48,4 @@ DerivedData/
 # Misc
 *.orig
 *.tmp
+*.tsbuildinfo

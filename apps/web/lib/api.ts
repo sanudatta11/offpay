@@ -1,18 +1,28 @@
-/**
- * OffPay API Client Layer
- * Links the Next.js Frontend Dashboard and Login screens to the Cloudflare Workers + D1 backend database.
- * If NEXT_PUBLIC_API_URL is undefined, it falls back to mock simulation mode.
- */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || ""
+
+const TOKEN_KEY = "offpay_session_token"
+const USER_KEY = "offpay_session_user"
+
+const ssrSafeStorage = {
+  getItem: (key: string): string | null => {
+    if (typeof window === "undefined") return null
+    return localStorage.getItem(key)
+  },
+  setItem: (key: string, value: string) => {
+    if (typeof window === "undefined") return
+    localStorage.setItem(key, value)
+  },
+  removeItem: (key: string) => {
+    if (typeof window === "undefined") return
+    localStorage.removeItem(key)
+  },
+}
 
 export const isLiveMode = (): boolean => {
   return API_URL !== ""
 }
-
-// Local Storage Helper keys
-const TOKEN_KEY = "offpay_session_token"
-const USER_KEY = "offpay_session_user"
 
 export interface PayeeSyncItem {
   id: string
@@ -32,41 +42,45 @@ export interface TransactionSyncItem {
   createdAt: string
 }
 
+async function fetchWithTimeout(input: RequestInfo, init: RequestInit = {}, timeoutMs = 10000): Promise<Response> {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const response = await fetch(input, { ...init, signal: controller.signal })
+    return response
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
 export const api = {
-  // Get active session token
   getToken: (): string | null => {
-    if (typeof window === "undefined") return null
-    return localStorage.getItem(TOKEN_KEY)
+    return ssrSafeStorage.getItem(TOKEN_KEY)
   },
 
-  // Set active session token
   setToken: (token: string, user: any) => {
-    localStorage.setItem(TOKEN_KEY, token)
-    localStorage.setItem(USER_KEY, JSON.stringify(user))
+    ssrSafeStorage.setItem(TOKEN_KEY, token)
+    ssrSafeStorage.setItem(USER_KEY, JSON.stringify(user))
   },
 
-  // Clear active session
   clearSession: () => {
-    localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(USER_KEY)
+    ssrSafeStorage.removeItem(TOKEN_KEY)
+    ssrSafeStorage.removeItem(USER_KEY)
   },
 
-  // Get active user info
   getUser: (): any | null => {
-    if (typeof window === "undefined") return null
-    const user = localStorage.getItem(USER_KEY)
+    const user = ssrSafeStorage.getItem(USER_KEY)
     return user ? JSON.parse(user) : null
   },
 
-  // Send Phone OTP code
   sendOtp: async (phone: string): Promise<{ success: boolean; code?: string; error?: string }> => {
     if (!isLiveMode()) {
-      // Mock mode fallback
+      await new Promise((r) => setTimeout(r, 600))
       return { success: true, code: "1234" }
     }
 
     try {
-      const res = await fetch(`${API_URL}/auth/phone/send-otp`, {
+      const res = await fetchWithTimeout(`${API_URL}/auth/phone/send-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone }),
@@ -75,23 +89,22 @@ export const api = {
       if (!res.ok) {
         return { success: false, error: data.error || "Failed to send OTP" }
       }
-      // Return the mock code in development/testing mode
       return { success: true, code: data.code }
     } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
       return { success: false, error: e.message || "Network error" }
     }
   },
 
-  // Verify Phone OTP code
   verifyOtp: async (phone: string, code: string): Promise<{ success: boolean; error?: string }> => {
     if (!isLiveMode()) {
-      // Mock mode fallback
+      await new Promise((r) => setTimeout(r, 400))
       api.setToken("mock-jwt-token", { phone, id: "mock-uid-123" })
       return { success: true }
     }
 
     try {
-      const res = await fetch(`${API_URL}/auth/phone/verify`, {
+      const res = await fetchWithTimeout(`${API_URL}/auth/phone/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, code }),
@@ -106,13 +119,14 @@ export const api = {
       }
       return { success: false, error: "No token returned from server" }
     } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
       return { success: false, error: e.message || "Network error" }
     }
   },
 
-  // Synchronize local payees with the D1 cloud database
   syncPayees: async (payees: PayeeSyncItem[]): Promise<{ success: boolean; count?: number; error?: string }> => {
     if (!isLiveMode()) {
+      await new Promise((r) => setTimeout(r, 300))
       return { success: true, count: payees.length }
     }
 
@@ -122,11 +136,11 @@ export const api = {
     }
 
     try {
-      const res = await fetch(`${API_URL}/sync/payees`, {
+      const res = await fetchWithTimeout(`${API_URL}/sync/payees`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({ payees }),
       })
@@ -136,13 +150,14 @@ export const api = {
       }
       return { success: true, count: data.count }
     } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
       return { success: false, error: e.message || "Network error" }
     }
   },
 
-  // Synchronize local transactions with the D1 cloud database
   syncTransactions: async (transactions: TransactionSyncItem[]): Promise<{ success: boolean; count?: number; error?: string }> => {
     if (!isLiveMode()) {
+      await new Promise((r) => setTimeout(r, 300))
       return { success: true, count: transactions.length }
     }
 
@@ -151,7 +166,6 @@ export const api = {
       return { success: false, error: "Unauthorized session" }
     }
 
-    // Format transaction payload to match D1 DB schema naming ('carrierText' in backend)
     const formattedTransactions = transactions.map(t => ({
       id: t.id,
       amount: t.amount,
@@ -160,15 +174,15 @@ export const api = {
       status: t.status,
       carrierText: t.carrier,
       refId: t.refId,
-      createdAt: t.createdAt
+      createdAt: t.createdAt,
     }))
 
     try {
-      const res = await fetch(`${API_URL}/sync/transactions`, {
+      const res = await fetchWithTimeout(`${API_URL}/sync/transactions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({ transactions: formattedTransactions }),
       })
@@ -178,7 +192,8 @@ export const api = {
       }
       return { success: true, count: data.count }
     } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
       return { success: false, error: e.message || "Network error" }
     }
-  }
+  },
 }

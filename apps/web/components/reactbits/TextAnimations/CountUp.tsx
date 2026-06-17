@@ -14,7 +14,6 @@ interface CountUpProps {
 export default function CountUp({
   to,
   from = 0,
-  duration = 2,
   delay = 0,
   className = ""
 }: CountUpProps) {

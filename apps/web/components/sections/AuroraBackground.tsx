@@ -1,6 +1,11 @@
 "use client"
 
-import Aurora from "@/components/reactbits/Backgrounds/Aurora"
+import dynamic from "next/dynamic"
+
+const Aurora = dynamic(() => import("@/components/reactbits/Backgrounds/Aurora"), {
+  ssr: false,
+  loading: () => null,
+})
 
 export default function AuroraBackground() {
   return (
