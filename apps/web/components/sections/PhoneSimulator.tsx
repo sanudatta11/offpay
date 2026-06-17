@@ -177,7 +177,7 @@ export default function PhoneSimulator() {
                     <span className="text-lg font-black text-white">
                       Off<span className="text-offpay-lime">Pay</span>
                     </span>
-                    <div className="h-2 w-2 rounded-full bg-offpay-lime animate-ping" />
+                    <div className="h-2 w-2 rounded-full bg-offpay-lime shadow-[0_0_6px_rgba(197,245,66,0.5)]" />
                   </div>
 
                   <div className="p-4 rounded-2xl bg-neutral-900 border border-white/5 mb-6 shadow-md">

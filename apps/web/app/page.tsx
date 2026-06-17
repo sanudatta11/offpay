@@ -10,8 +10,10 @@ import PhoneSimulator from "@/components/sections/PhoneSimulator"
 import LogoLoopSection from "@/components/sections/LogoLoopSection"
 import CarrierChecker from "@/components/sections/CarrierChecker"
 import FaqAccordion from "@/components/sections/FaqAccordion"
-import LazySection from "@/components/sections/LazySection"
+
 import SpotlightCard from "@/components/reactbits/Components/SpotlightCard"
+import ShinyText from "@/components/reactbits/TextAnimations/ShinyText"
+import CountUp from "@/components/reactbits/TextAnimations/CountUp"
 
 export const metadata: Metadata = {
   title: "OffPay — UPI payments without internet (*99#)",
@@ -78,10 +80,7 @@ export default function Home() {
         <section className="relative z-10 max-w-7xl mx-auto px-6 pt-12 pb-24 md:py-32 grid md:grid-cols-12 gap-12 items-center">
           <div className="md:col-span-7 flex flex-col items-start text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-offpay-lime mb-6">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-offpay-lime opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-offpay-lime"></span>
-              </span>
+              <span className="inline-flex h-2 w-2 rounded-full bg-offpay-lime shadow-[0_0_6px_rgba(197,245,66,0.5)]" />
               <span>100% Offline UPI Solution</span>
             </div>
 
@@ -108,6 +107,43 @@ export default function Home() {
                   Launch Dashboard
                 </Button>
               </Link>
+            </div>
+
+            {/* Metrics */}
+            <div className="flex flex-wrap gap-8 sm:gap-12 mt-16">
+              <div>
+                <ShinyText
+                  text="0 KB"
+                  disabled={false}
+                  speed={5}
+                  className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight"
+                />
+                <p className="text-[11px] text-offpay-text-secondary mt-1">App Size on Device</p>
+              </div>
+              <div>
+                <div className="inline-flex items-baseline gap-0.5">
+                  <CountUp
+                    from={0}
+                    to={83}
+                    delay={0.6}
+                    className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight"
+                  />
+                  <span className="text-sm font-semibold text-offpay-lime font-sans">+</span>
+                </div>
+                <p className="text-[11px] text-offpay-text-secondary mt-1">Supported Banks</p>
+              </div>
+              <div>
+                <div className="inline-flex items-baseline gap-0.5">
+                  <CountUp
+                    from={0}
+                    to={100}
+                    delay={0.8}
+                    className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight"
+                  />
+                  <span className="text-sm font-semibold text-offpay-lime font-sans">%</span>
+                </div>
+                <p className="text-[11px] text-offpay-text-secondary mt-1">Service Uptime</p>
+              </div>
             </div>
           </div>
 
@@ -169,23 +205,7 @@ export default function Home() {
           </div>
         </section>
 
-        <LazySection
-          fallback={
-            <section className="max-w-4xl mx-auto px-6 py-24 text-center border-t border-white/5">
-              <div className="h-3 w-24 bg-white/5 rounded-full animate-pulse mx-auto mb-3" />
-              <div className="h-8 w-72 bg-white/5 rounded-lg animate-pulse mx-auto mb-4" />
-              <div className="h-4 w-96 bg-white/5 rounded-md animate-pulse mx-auto mb-10" />
-              <div className="flex flex-wrap justify-center gap-3 mb-8">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="h-9 w-24 bg-white/5 rounded-full animate-pulse" />
-                ))}
-              </div>
-              <div className="h-36 max-w-md mx-auto bg-white/5 rounded-2xl animate-pulse" />
-            </section>
-          }
-        >
-          <CarrierChecker />
-        </LazySection>
+        <CarrierChecker />
 
         {/* UPI 123PAY Section */}
         <section className="relative z-10 max-w-7xl mx-auto px-6 py-24 border-t border-white/5" id="123pay-channels">
@@ -327,21 +347,7 @@ export default function Home() {
           </div>
         </section>
 
-        <LazySection
-          fallback={
-            <section className="max-w-4xl mx-auto px-6 py-24 text-center border-t border-white/5">
-              <div className="h-3 w-28 bg-white/5 rounded-full animate-pulse mx-auto mb-3" />
-              <div className="h-8 w-64 bg-white/5 rounded-lg animate-pulse mx-auto mb-16" />
-              <div className="space-y-4 max-w-2xl mx-auto">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="h-14 bg-white/5 rounded-2xl animate-pulse" />
-                ))}
-              </div>
-            </section>
-          }
-        >
-          <FaqAccordion />
-        </LazySection>
+        <FaqAccordion />
       </DemoProvider>
 
       {/* Footer */}
