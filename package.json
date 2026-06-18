@@ -4,14 +4,14 @@
   "private": true,
   "description": "UPI payments without the internet",
   "scripts": {
-    "dev:web": "cd apps/web && npm run dev",
-    "dev:worker": "cd backend/worker && npm run dev",
-    "build:web": "cd apps/web && npm run build",
-    "build:worker": "cd backend/worker && npm run build",
-    "lint:web": "cd apps/web && npm run lint",
-    "test:web": "cd apps/web && npm run test",
-    "db:migrate": "cd backend/worker && npm run db:migrate",
-    "db:generate": "cd backend/worker && npm run db:generate"
+    "dev:ui": "cd ui && npm run dev",
+    "dev:worker": "cd backend && npm run dev",
+    "build:ui": "cd ui && npm run build",
+    "build:worker": "cd backend && npm run build",
+    "lint:ui": "cd ui && npm run lint",
+    "test:ui": "cd ui && npm run test",
+    "db:migrate": "cd backend && npm run db:migrate",
+    "db:generate": "cd backend && npm run db:generate"
   },
   "devDependencies": {
     "turbo": "^2.0.0"
