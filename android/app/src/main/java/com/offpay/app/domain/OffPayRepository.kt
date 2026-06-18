@@ -24,8 +24,21 @@ interface OffPayRepository {
     fun getTransactions(): Flow<List<TransactionModel>>
     suspend fun insertTransaction(transaction: TransactionModel)
     suspend fun clearTransactions()
-    
+
     fun getPayees(): Flow<List<PayeeModel>>
     suspend fun insertPayee(payee: PayeeModel)
     suspend fun deletePayee(id: String)
+
+    suspend fun submitUssdReport(
+        deviceId: String,
+        type: String,
+        payload: String?,
+        anonymizedCarrierText: String?
+    ): Result<String>
+
+    suspend fun submitCrashReport(
+        deviceId: String,
+        type: String,
+        payload: String?
+    ): Result<String>
 }

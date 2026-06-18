@@ -53,6 +53,30 @@ async function fetchWithTimeout(input: RequestInfo, init: RequestInit = {}, time
   }
 }
 
+export interface TransactionResponseItem {
+  id: string
+  vpa: string
+  amount: number
+  note: string | null
+  status: string
+  carrierText: string | null
+  refId: string | null
+  createdAt: string
+}
+
+export interface PayeeResponseItem {
+  id: string
+  name: string
+  vpa: string
+  createdAt: string
+}
+
+const getAuthHeaders = (): Record<string, string> => {
+  const token = ssrSafeStorage.getItem(TOKEN_KEY)
+  if (!token) return {}
+  return { "Authorization": `Bearer ${token}` }
+}
+
 export const api = {
   getToken: (): string | null => {
     return ssrSafeStorage.getItem(TOKEN_KEY)
@@ -191,6 +215,80 @@ export const api = {
         return { success: false, error: data.error || "Transaction sync failed" }
       }
       return { success: true, count: data.count }
+    } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
+      return { success: false, error: e.message || "Network error" }
+    }
+  },
+
+  fetchTransactions: async (): Promise<{ success: boolean; transactions?: TransactionResponseItem[]; error?: string }> => {
+    if (!isLiveMode()) {
+      await new Promise((r) => setTimeout(r, 200))
+      return { success: true, transactions: [] }
+    }
+
+    try {
+      const res = await fetchWithTimeout(`${API_URL}/sync/transactions`, {
+        method: "GET",
+        headers: { ...getAuthHeaders() },
+      })
+      const data = await res.json() as any
+      if (!res.ok) {
+        return { success: false, error: data.error || "Failed to fetch transactions" }
+      }
+      return { success: true, transactions: data.transactions }
+    } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
+      return { success: false, error: e.message || "Network error" }
+    }
+  },
+
+  fetchPayees: async (): Promise<{ success: boolean; payees?: PayeeResponseItem[]; error?: string }> => {
+    if (!isLiveMode()) {
+      await new Promise((r) => setTimeout(r, 200))
+      return { success: true, payees: [] }
+    }
+
+    try {
+      const res = await fetchWithTimeout(`${API_URL}/sync/payees`, {
+        method: "GET",
+        headers: { ...getAuthHeaders() },
+      })
+      const data = await res.json() as any
+      if (!res.ok) {
+        return { success: false, error: data.error || "Failed to fetch payees" }
+      }
+      return { success: true, payees: data.payees }
+    } catch (e: any) {
+      if (e.name === "AbortError") return { success: false, error: "Request timed out" }
+      return { success: false, error: e.message || "Network error" }
+    }
+  },
+
+  exportPdf: async (): Promise<{ success: boolean; error?: string }> => {
+    if (!isLiveMode()) {
+      await new Promise((r) => setTimeout(r, 400))
+      return { success: true }
+    }
+
+    const token = api.getToken()
+    if (!token) {
+      return { success: false, error: "Unauthorized session" }
+    }
+
+    try {
+      const res = await fetchWithTimeout(`${API_URL}/export/email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
+      })
+      const data = await res.json() as any
+      if (!res.ok) {
+        return { success: false, error: data.error || "Export failed" }
+      }
+      return { success: true }
     } catch (e: any) {
       if (e.name === "AbortError") return { success: false, error: "Request timed out" }
       return { success: false, error: e.message || "Network error" }

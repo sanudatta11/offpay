@@ -33,6 +33,7 @@ android {
         }
 
         buildConfigField("String", "SMS_PROVIDER", "\"firebase\"")
+        buildConfigField("String", "API_URL", "\"https://offpay-worker.sanu.workers.dev\"")
     }
 
     signingConfigs {
@@ -143,6 +144,9 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth")
+
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.code.gson:gson:2.11.0")
 
     testImplementation("io.kotest:kotest-runner-junit5:5.9.1")
     testImplementation("io.kotest:kotest-assertions-core:5.9.1")

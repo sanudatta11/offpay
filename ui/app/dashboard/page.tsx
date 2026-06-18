@@ -22,26 +22,30 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-// Mock Initial Data
-const INITIAL_TRANSACTIONS = [
-  { id: "tx-1", vpa: "store@upi", amount: 500, note: "Dinner", status: "Success", carrier: "Airtel", refId: "CF8120391A", createdAt: "2026-06-16 20:30" },
-  { id: "tx-2", vpa: "friend@okaxis", amount: 1500, note: "Rent share", status: "Success", carrier: "Vi", refId: "CF1928392B", createdAt: "2026-06-15 14:15" },
-  { id: "tx-3", vpa: "shop@okicici", amount: 120, note: "Groceries", status: "Success", carrier: "Airtel", refId: "CF9283018C", createdAt: "2026-06-14 11:05" },
-  { id: "tx-4", vpa: "taxi@upi", amount: 350, note: "Ride", status: "Success", carrier: "BSNL", refId: "CF2830182D", createdAt: "2026-06-12 09:24" }
-]
+interface DashboardTransaction {
+  id: string
+  vpa: string
+  amount: number
+  note: string
+  status: string
+  carrier: string
+  refId: string
+  createdAt: string
+}
 
-const INITIAL_PAYEES = [
-  { id: "p-1", name: "Rahul Sharma", vpa: "rahul@ybl", createdAt: "2026-06-10" },
-  { id: "p-2", name: "Grocery Store", vpa: "store@upi", createdAt: "2026-06-11" },
-  { id: "p-3", name: "Taxi Services", vpa: "taxi@upi", createdAt: "2026-06-12" }
-]
+interface DashboardPayee {
+  id: string
+  name: string
+  vpa: string
+  createdAt: string
+}
 
 export default function Dashboard() {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<"transactions" | "payees">("transactions")
-  const [transactions] = useState(INITIAL_TRANSACTIONS)
-  const [payees, setPayees] = useState(INITIAL_PAYEES)
-  
+  const [transactions, setTransactions] = useState<DashboardTransaction[]>([])
+  const [payees, setPayees] = useState<DashboardPayee[]>([])
+
   // Search query states
   const [txSearch, setTxSearch] = useState("")
   const [payeeSearch, setPayeeSearch] = useState("")
@@ -53,14 +57,15 @@ export default function Dashboard() {
 
   // Sync animation states
   const [isSyncing, setIsSyncing] = useState(false)
-  const [syncStatus, setSyncStatus] = useState("Synced 5 mins ago")
-  
+  const [syncStatus, setSyncStatus] = useState("Loading...")
+
   // Report notification state
   const [showNotification, setShowNotification] = useState(false)
   const [notificationMsg, setNotificationMsg] = useState("")
 
-  const [userPhone, setUserPhone] = useState("+91 98765 43210")
+  const [userPhone, setUserPhone] = useState("")
 
+  // Fetch data on mount
   useEffect(() => {
     const token = api.getToken()
     if (!token) {
@@ -71,7 +76,36 @@ export default function Dashboard() {
     if (user && user.phone) {
       setUserPhone(`+91 ${user.phone}`)
     }
+    loadData()
   }, [router])
+
+  const loadData = async () => {
+    const [txRes, payeeRes] = await Promise.all([
+      api.fetchTransactions(),
+      api.fetchPayees(),
+    ])
+    if (txRes.success && txRes.transactions) {
+      setTransactions(txRes.transactions.map((t) => ({
+        id: t.id,
+        vpa: t.vpa,
+        amount: t.amount,
+        note: t.note || "",
+        status: t.status === "Success" ? "Success" : t.status,
+        carrier: t.carrierText || "",
+        refId: t.refId || "",
+        createdAt: t.createdAt ? new Date(t.createdAt).toLocaleString("en-IN") : "",
+      })))
+      setSyncStatus(`Synced ${txRes.transactions.length} records`)
+    }
+    if (payeeRes.success && payeeRes.payees) {
+      setPayees(payeeRes.payees.map((p) => ({
+        id: p.id,
+        name: p.name,
+        vpa: p.vpa,
+        createdAt: p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-IN") : "",
+      })))
+    }
+  }
 
   const handleSync = async () => {
     setIsSyncing(true)
@@ -124,8 +158,14 @@ export default function Dashboard() {
     }
   }
 
-  const handleExportPdf = () => {
-    triggerNotification("Transaction history compiled into PDF and emailed via Resend!")
+  const handleExportPdf = async () => {
+    triggerNotification("Compiling transaction history and sending via email...")
+    const res = await api.exportPdf()
+    if (res.success) {
+      triggerNotification("Transaction history compiled into PDF and emailed via Resend!")
+    } else {
+      triggerNotification(`Export failed: ${res.error || "Unknown error"}`)
+    }
   }
 
   const handleLogout = () => {

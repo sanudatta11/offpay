@@ -206,6 +206,37 @@ app.use('/export/*', async (c, next) => {
   return authMiddleware(c, next)
 })
 
+// Get all payees for the current user
+app.get('/sync/payees', async (c) => {
+  const db = drizzle(c.env.DB, { schema })
+  const payload = c.get('jwtPayload') as { userId: string }
+
+  try {
+    const payeesList = await db.query.payees.findMany({
+      where: eq(schema.payees.userId, payload.userId)
+    })
+    return c.json({ payees: payeesList })
+  } catch (error: any) {
+    return c.json({ error: 'Failed to fetch payees', details: error.message }, 500)
+  }
+})
+
+// Get all transactions for the current user
+app.get('/sync/transactions', async (c) => {
+  const db = drizzle(c.env.DB, { schema })
+  const payload = c.get('jwtPayload') as { userId: string }
+
+  try {
+    const txList = await db.query.transactions.findMany({
+      where: eq(schema.transactions.userId, payload.userId),
+      orderBy: (tx, { desc }) => [desc(tx.createdAt)]
+    })
+    return c.json({ transactions: txList })
+  } catch (error: any) {
+    return c.json({ error: 'Failed to fetch transactions', details: error.message }, 500)
+  }
+})
+
 // Sync Payees list
 app.post('/sync/payees', async (c) => {
   const { payees: payeesList } = await c.req.json<{ payees?: any[] }>()

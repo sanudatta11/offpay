@@ -11,7 +11,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class OffPayRepositoryImpl(
-    private val database: OffPayDatabase
+    private val database: OffPayDatabase,
+    private val apiClient: OffPayApiClient
 ) : OffPayRepository {
     
     private val queries = database.offPayDatabaseQueries
@@ -90,5 +91,37 @@ class OffPayRepositoryImpl(
         withContext(Dispatchers.IO) {
             queries.deletePayee(id)
         }
+    }
+
+    override suspend fun submitUssdReport(
+        deviceId: String,
+        type: String,
+        payload: String?,
+        anonymizedCarrierText: String?
+    ): Result<String> {
+        val result = apiClient.submitUssdReport(
+            UssdReportRequest(
+                deviceId = deviceId,
+                type = type,
+                payload = payload,
+                anonymizedCarrierText = anonymizedCarrierText
+            )
+        )
+        return result.map { it.id ?: "unknown" }
+    }
+
+    override suspend fun submitCrashReport(
+        deviceId: String,
+        type: String,
+        payload: String?
+    ): Result<String> {
+        val result = apiClient.submitCrashReport(
+            CrashReportRequest(
+                deviceId = deviceId,
+                type = type,
+                payload = payload
+            )
+        )
+        return result.map { it.id ?: "unknown" }
     }
 }

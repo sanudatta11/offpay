@@ -23,6 +23,12 @@ class OffPayViewModel @Inject constructor(
     private val repository: OffPayRepository
 ) : ViewModel() {
 
+    init {
+        UssdSessionManager.setReportCallback { type, payload, carrierText ->
+            submitUssdReport(type, payload, carrierText)
+        }
+    }
+
     val transactions: StateFlow<List<TransactionModel>> = repository.getTransactions()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -127,5 +133,26 @@ class OffPayViewModel @Inject constructor(
 
     fun cancelSession() {
         UssdSessionManager.cancelSession()
+    }
+
+    private fun submitUssdReport(type: String, payload: String?, carrierText: String?) {
+        viewModelScope.launch {
+            repository.submitUssdReport(
+                deviceId = android.os.Build.DISPLAY + "-" + android.os.Build.ID,
+                type = type,
+                payload = payload,
+                anonymizedCarrierText = carrierText
+            )
+        }
+    }
+
+    fun submitCrashReport(errorMessage: String?) {
+        viewModelScope.launch {
+            repository.submitCrashReport(
+                deviceId = android.os.Build.DISPLAY + "-" + android.os.Build.ID,
+                type = "crash_report",
+                payload = errorMessage
+            )
+        }
     }
 }

@@ -9,5 +9,7 @@ database_id = "00000000-0000-0000-0000-000000000000"
 
 [vars]
 ENVIRONMENT = "development"
+# Dev-only JWT secret. For production:
+#   wrangler secret put JWT_SECRET
 JWT_SECRET = "offpay_local_dev_jwt_secret_token_12345"
 
